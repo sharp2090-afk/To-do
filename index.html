@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>영어 암기 앱</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="영어암기" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="icon.svg" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #4f46e5;
+      --primary-lt:   #6366f1;
+      --primary-dk:   #3730a3;
+      --success:      #10b981;
+      --danger:       #ef4444;
+      --warning:      #f59e0b;
+      --bg:           #f8fafc;
+      --surface:      #ffffff;
+      --border:       #e2e8f0;
+      --text:         #1e293b;
+      --muted:        #64748b;
+      --radius:       16px;
+      --shadow:       0 4px 24px rgba(0,0,0,0.07);
+      --shadow-h:     0 8px 32px rgba(79,70,229,0.18);
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ── HEADER ─────────────────────────────── */
+    header {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      padding: calc(18px + env(safe-area-inset-top)) 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(79,70,229,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.3); }
+    header h1 { font-size: 19px; font-weight: 700; }
+
+    /* ── PAGE ───────────────────────────────── */
+    .page {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 16px 48px;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .page.active { display: flex; }
+
+    /* ── CARD ───────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    /* ── SECTION LABELS ─────────────────────── */
+    .sec-title { font-size: 15px; font-weight: 700; }
+    .sec-sub   { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    /* ── BUTTONS ────────────────────────────── */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-primary  { background: var(--primary); color: #fff; }
+    .btn-primary:hover  { background: var(--primary-dk); }
+    .btn-primary:disabled { background: #c7d2fe; cursor: not-allowed; }
+    .btn-outline  { background: var(--surface); border: 2px solid var(--border); color: var(--text); }
+    .btn-outline:hover  { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 7px 13px; font-size: 13px; border-radius: 8px; }
+    .btn-full { width: 100%; }
+
+    /* ── MAIN MENU ──────────────────────────── */
+    #page-main { align-items: center; }
+    .menu-hero { text-align: center; padding: 32px 0 24px; }
+    .menu-hero .icon { font-size: 64px; margin-bottom: 12px; display: block; }
+    .menu-hero h2 { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .menu-hero p  { color: var(--muted); font-size: 14px; }
+    .menu-buttons { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .menu-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex; align-items: center; gap: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+    .menu-btn:hover { border-color: var(--primary); box-shadow: var(--shadow-h); transform: translateY(-2px); }
+    .menu-btn .btn-icon {
+      font-size: 30px; width: 50px; height: 50px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 13px; flex-shrink: 0;
+    }
+    .menu-btn.start .btn-icon { background: #ede9fe; }
+    .menu-btn.words .btn-icon { background: #d1fae5; }
+    .menu-btn.exams .btn-icon { background: #fef3c7; }
+    .menu-btn .btn-text h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .menu-btn .btn-text p  { font-size: 13px; color: var(--muted); }
+
+    /* ── MODE TOGGLE ────────────────────────── */
+    .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mode-opt {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+      background: var(--surface);
+    }
+    .mode-opt:hover { border-color: var(--primary-lt); }
+    .mode-opt.active { border-color: var(--primary); background: #ede9fe; }
+    .mode-opt .mi { font-size: 26px; margin-bottom: 8px; display: block; }
+    .mode-opt .ml { font-size: 14px; font-weight: 700; color: var(--text); }
+    .mode-opt .md { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .mode-opt.active .ml { color: var(--primary); }
+
+    /* ── CHIPS ──────────────────────────────── */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 2px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+      background: var(--surface);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--primary-lt); color: var(--primary); }
+    .chip.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+    /* ── WORD COUNT INFO ────────────────────── */
+    .count-info {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 16px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .count-info .big { font-size: 22px; font-weight: 900; color: var(--primary); }
+
+    /* ── PROGRESS ───────────────────────────── */
+    .progress-wrap { display: flex; flex-direction: column; gap: 7px; }
+    .progress-info { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .progress-bar  { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.4s ease; }
+
+    /* ── QUIZ CARD ──────────────────────────── */
+    .quiz-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .quiz-card:hover { box-shadow: var(--shadow-h); }
+
+    .quiz-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-lt));
+      padding: 44px 24px 28px;
+      text-align: center;
+      color: #fff;
+    }
+    .quiz-primary .word-main {
+      font-size: 40px; font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .quiz-primary .word-sub { font-size: 13px; opacity: 0.75; }
+
+    .reveal-hint {
+      margin: 0 20px 20px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 11px;
+      text-align: center;
+      font-size: 13px; font-weight: 600;
+      color: rgba(255,255,255,0.9);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.55} }
+
+    .quiz-secondary {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.38s ease, opacity 0.28s ease, padding 0.3s ease;
+      padding: 0 24px;
+    }
+    .quiz-secondary.visible {
+      max-height: 220px;
+      opacity: 1;
+      padding: 20px 24px;
+    }
+    .pos-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .word-secondary { font-size: 28px; font-weight: 800; color: var(--text); }
+
+    /* ── QUIZ ACTIONS ───────────────────────── */
+    .quiz-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease 0.15s;
+    }
+    .quiz-actions.visible { opacity: 1; pointer-events: all; }
+    .qbtn {
+      border: none; border-radius: var(--radius);
+      padding: 20px 12px;
+      font-size: 30px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 6px;
+      box-shadow: var(--shadow);
+    }
+    .qbtn:active { transform: scale(0.94); }
+    .qbtn .ql { font-size: 14px; }
+    .qbtn.ok  { background: #d1fae5; color: var(--success); }
+    .qbtn.ok:hover  { background: #a7f3d0; }
+    .qbtn.no  { background: #fee2e2; color: var(--danger); }
+    .qbtn.no:hover  { background: #fecaca; }
+
+    /* ── POS BADGES ─────────────────────────── */
+    .pos-badge {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .p-noun        { background:#dbeafe; color:#1d4ed8; }
+    .p-verb        { background:#d1fae5; color:#065f46; }
+    .p-adjective   { background:#fce7f3; color:#9d174d; }
+    .p-adverb      { background:#fef3c7; color:#92400e; }
+    .p-pronoun     { background:#f3e8ff; color:#7c3aed; }
+    .p-preposition { background:#e0f2fe; color:#0369a1; }
+    .p-conjunction { background:#fef9c3; color:#854d0e; }
+    .p-phrase      { background:#f1f5f9; color:#475569; }
+    .p-other       { background:#f1f5f9; color:#475569; }
+
+    .group-badge {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 600;
+      background: #f1f5f9; color: #475569;
+    }
+
+    /* ── RESULT ─────────────────────────────── */
+    .result-hero {
+      background: linear-gradient(135deg, var(--primary), var(--primary-lt));
+      border-radius: var(--radius);
+      padding: 30px 24px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 8px 32px rgba(79,70,229,0.25);
+    }
+    .result-hero .big { font-size: 60px; font-weight: 900; line-height: 1; }
+    .result-hero .sub { font-size: 17px; opacity: 0.85; margin-top: 8px; }
+    .result-hero .grade { font-size: 14px; opacity: 0.7; margin-top: 4px; }
+
+    .rtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .rtable th {
+      background: #f1f5f9; padding: 9px 11px;
+      text-align: left; font-weight: 700; color: var(--muted);
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .rtable td { padding: 11px; border-top: 1px solid var(--border); vertical-align: middle; }
+    .rtable tr:hover td { background: #f8fafc; }
+    .rtable .num { color: var(--muted); font-size: 12px; }
+    .rtable .en  { font-weight: 700; }
+    .rtable .ko  { color: var(--muted); }
+    .badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .badge.o { background: #d1fae5; color: var(--success); }
+    .badge.x { background: #fee2e2; color: var(--danger); }
+    .row-actions { display: flex; gap: 10px; }
+
+    /* ── WORD MANAGEMENT ────────────────────── */
+    .group-tabs-wrap { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; }
+    .group-tabs-wrap::-webkit-scrollbar { display: none; }
+    .group-tabs { display: flex; gap: 8px; width: max-content; }
+    .g-tab {
+      border: 2px solid var(--border); border-radius: 99px;
+      padding: 6px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.14s;
+      background: var(--surface); color: var(--muted);
+      white-space: nowrap;
+    }
+    .g-tab:hover { border-color: var(--primary-lt); }
+    .g-tab.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fg { display: flex; flex-direction: column; gap: 4px; }
+    .fg label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .fg input, .fg select {
+      border: 2px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; font-size: 14px; outline: none;
+      transition: border-color 0.18s; color: var(--text); background: #fff; width: 100%;
+    }
+    .fg input:focus, .fg select:focus { border-color: var(--primary); }
+    .fg input.translating { border-color: var(--warning); background: #fffbeb; }
+    .fg input.translated  { border-color: var(--success); background: #f0fdf4; }
+    .t-hint { font-size: 11px; color: var(--muted); min-height: 15px; }
+    .t-hint.loading { color: var(--warning); }
+    .t-hint.done    { color: var(--success); }
+
+    .word-list { display: flex; flex-direction: column; gap: 8px; }
+    .word-item {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px;
+      transition: border-color 0.18s;
+    }
+    .word-item:hover { border-color: var(--primary-lt); }
+    .word-item .wi { flex: 1; min-width: 0; }
+    .word-item .wi .en { font-weight: 700; font-size: 15px; }
+    .word-item .wi .ko { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .word-item .wi .badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+    .del-btn {
+      background: #fee2e2; color: var(--danger); border: none;
+      border-radius: 8px; width: 32px; height: 32px; font-size: 15px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.18s; flex-shrink: 0;
+    }
+    .del-btn:hover { background: #fecaca; }
+
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
+    .empty-state .ei { font-size: 42px; margin-bottom: 10px; display: block; }
+    .empty-state p { font-size: 14px; }
+
+    /* ── EXAM HISTORY ───────────────────────── */
+    .exam-list { display: flex; flex-direction: column; gap: 10px; }
+    .exam-item {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 15px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .exam-item:hover { border-color: var(--primary-lt); box-shadow: var(--shadow); }
+    .exam-item .em .date { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .exam-item .em .st   { font-size: 15px; font-weight: 700; }
+    .exam-item .ep { font-size: 20px; font-weight: 900; color: var(--primary); }
+
+    /* ── MODALS ─────────────────────────────── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 100;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.active { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: var(--radius);
+      width: 100%; max-width: 440px; max-height: 80vh;
+      overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .mhead {
+      padding: 16px 20px 13px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: var(--surface);
+    }
+    .mhead h3 { font-size: 16px; font-weight: 700; }
+    .xbtn {
+      background: var(--bg); border: none; width: 30px; height: 30px;
+      border-radius: 50%; cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mbody { padding: 16px 20px 20px; }
+
+    /* ── GROUP MANAGE LIST ──────────────────── */
+    .gm-list { display: flex; flex-direction: column; gap: 8px; }
+    .gm-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+    }
+    .gm-item .gname  { flex: 1; font-weight: 600; font-size: 14px; }
+    .gm-item .gcount { font-size: 12px; color: var(--muted); }
+    .icon-btn {
+      background: none; border: none; cursor: pointer;
+      padding: 5px; border-radius: 6px; font-size: 15px;
+      transition: background 0.15s;
+    }
+    .icon-btn:hover       { background: var(--bg); }
+    .icon-btn.red:hover   { background: #fee2e2; }
+
+    /* ── INLINE RENAME ──────────────────────── */
+    .rename-input {
+      flex: 1; border: 2px solid var(--primary); border-radius: 7px;
+      padding: 5px 10px; font-size: 14px; font-weight: 600; outline: none;
+    }
+
+    /* ── TOAST ──────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b; color: #fff;
+      padding: 10px 22px; border-radius: 99px;
+      font-size: 14px; font-weight: 600;
+      transition: transform 0.28s ease; z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ───────────────────────────────── -->
+<header>
+  <button class="back-btn" id="back-btn" style="display:none" onclick="goBack()">←</button>
+  <h1 id="page-title">영어 암기 앱</h1>
+</header>
+
+<!-- ████  MAIN  ████ -->
+<div class="page active" id="page-main">
+  <div class="menu-hero">
+    <span class="icon">📚</span>
+    <h2>영어 암기 앱</h2>
+    <p>매일 꾸준히 학습해서 실력을 키워보세요!</p>
+  </div>
+  <div class="menu-buttons">
+    <button class="menu-btn start" onclick="showPage('page-setup')">
+      <div class="btn-icon">✏️</div>
+      <div class="btn-text"><h3>시험시작</h3><p>스펠링·뜻 방향과 그룹을 선택해 시험</p></div>
+    </button>
+    <button class="menu-btn words" onclick="showPage('page-words')">
+      <div class="btn-icon">📝</div>
+      <div class="btn-text"><h3>단어관리</h3><p>단어를 그룹으로 추가·관리</p></div>
+    </button>
+    <button class="menu-btn exams" onclick="showPage('page-exams')">
+      <div class="btn-icon">📊</div>
+      <div class="btn-text"><h3>시험관리</h3><p>지난 시험 결과 확인</p></div>
+    </button>
+  </div>
+</div>
+
+<!-- ████  QUIZ SETUP  ████ -->
+<div class="page" id="page-setup">
+  <!-- 시험 방식 -->
+  <div class="card">
+    <div class="sec-title">시험 방식</div>
+    <div class="sec-sub">어떤 방향으로 외울까요?</div>
+    <div style="height:14px"></div>
+    <div class="mode-toggle">
+      <div class="mode-opt active" id="mode-en" onclick="setMode('en2ko')">
+        <span class="mi">🔤</span>
+        <div class="ml">스펠링</div>
+        <div class="md">영어 → 한글 뜻</div>
+      </div>
+      <div class="mode-opt" id="mode-ko" onclick="setMode('ko2en')">
+        <span class="mi">🇰🇷</span>
+        <div class="ml">뜻</div>
+        <div class="md">한글 뜻 → 영어</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 그룹 선택 -->
+  <div class="card">
+    <div class="sec-title">그룹 선택</div>
+    <div class="sec-sub">시험에 포함할 그룹을 선택하세요 (복수 선택 가능)</div>
+    <div style="height:12px"></div>
+    <div class="chips" id="setup-chips"></div>
+    <div style="height:12px"></div>
+    <div class="count-info">
+      <span>선택된 단어 수</span>
+      <span class="big" id="setup-count">0</span>
+    </div>
+  </div>
+
+  <button class="btn btn-primary btn-full" id="btn-start" onclick="startQuiz()" style="padding:17px">
+    시험 시작하기
+  </button>
+</div>
+
+<!-- ████  QUIZ  ████ -->
+<div class="page" id="page-quiz">
+  <!-- 진행률 -->
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="q-current">1 / 10</span>
+      <span id="q-score">✅ 0 &nbsp; ❌ 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="q-fill" style="width:10%"></div></div>
+  </div>
+
+  <!-- 단어 카드 (클릭 시 뒤집기) -->
+  <div class="quiz-card" id="quiz-card" onclick="revealCard()">
+    <div class="quiz-primary">
+      <div class="word-main" id="q-primary">apple</div>
+      <div class="word-sub" id="q-primary-sub">탭하여 뜻 확인</div>
+    </div>
+    <div class="reveal-hint" id="q-hint">👆 탭하여 확인하기</div>
+    <div class="quiz-secondary" id="q-secondary">
+      <div class="pos-row">
+        <span class="pos-badge" id="q-pos-badge"></span>
+        <span style="font-size:12px;color:var(--muted)" id="q-pos-label"></span>
+      </div>
+      <div class="word-secondary" id="q-secondary-word">사과</div>
+    </div>
+  </div>
+
+  <!-- O/X (reveal 후 표시) -->
+  <div class="quiz-actions" id="q-actions">
+    <button class="qbtn ok" onclick="answer(true)">⭕<span class="ql">알아요</span></button>
+    <button class="qbtn no" onclick="answer(false)">❌<span class="ql">몰라요</span></button>
+  </div>
+</div>
+
+<!-- ████  RESULT  ████ -->
+<div class="page" id="page-result">
+  <div class="result-hero">
+    <div class="big" id="r-score">8</div>
+    <div class="sub">10문제 중 <span id="r-correct">8</span>개 정답</div>
+    <div class="grade" id="r-grade"></div>
+  </div>
+  <div class="card">
+    <div class="sec-title">상세 결과</div>
+    <div style="height:12px;overflow-x:auto">
+      <table class="rtable">
+        <thead><tr><th>#</th><th>영어</th><th>뜻</th><th>결과</th></tr></thead>
+        <tbody id="r-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="row-actions">
+    <button class="btn btn-outline" onclick="goHome()">홈으로</button>
+    <button class="btn btn-primary" onclick="showPage('page-setup')">다시 설정</button>
+  </div>
+</div>
+
+<!-- ████  WORDS  ████ -->
+<div class="page" id="page-words">
+  <!-- 그룹 탭 -->
+  <div class="group-tabs-wrap">
+    <div class="group-tabs" id="word-tabs"></div>
+  </div>
+
+  <!-- 추가 폼 -->
+  <div class="card">
+    <div class="sec-title">단어 추가</div>
+    <div style="height:12px"></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="form-grid">
+        <div class="fg">
+          <label>영어 단어</label>
+          <input type="text" id="in-en" placeholder="예) apple" />
+          <span class="t-hint" id="hint-en"></span>
+        </div>
+        <div class="fg">
+          <label>한글 뜻</label>
+          <input type="text" id="in-ko" placeholder="예) 사과" />
+          <span class="t-hint" id="hint-ko"></span>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="fg">
+          <label>품사</label>
+          <select id="in-pos">
+            <option value="">선택 안 함</option>
+            <option value="noun">명사 (n.)</option>
+            <option value="verb">동사 (v.)</option>
+            <option value="adjective">형용사 (adj.)</option>
+            <option value="adverb">부사 (adv.)</option>
+            <option value="pronoun">대명사 (pron.)</option>
+            <option value="preposition">전치사 (prep.)</option>
+            <option value="conjunction">접속사 (conj.)</option>
+            <option value="phrase">구/숙어 (phr.)</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>그룹</label>
+          <input type="text" id="in-group" list="dl-group" placeholder="예) 기본" />
+          <datalist id="dl-group"></datalist>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="addWord()">추가하기</button>
+    </div>
+  </div>
+
+  <!-- 단어 목록 -->
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div class="sec-title" id="wlist-title">전체 단어</div>
+      <button class="btn btn-sm btn-outline" onclick="openGroupModal()">⚙ 그룹 관리</button>
+    </div>
+    <div class="sec-sub" id="wlist-sub" style="margin-bottom:10px"></div>
+    <div class="word-list" id="word-list"></div>
+  </div>
+</div>
+
+<!-- ████  EXAMS  ████ -->
+<div class="page" id="page-exams">
+  <div id="exam-wrap"></div>
+</div>
+
+<!-- ── MODAL: 시험 상세 ──────────────────────── -->
+<div class="overlay" id="modal-exam" onclick="closeOverlay('modal-exam',event)">
+  <div class="modal">
+    <div class="mhead">
+      <h3 id="modal-exam-title">시험 결과</h3>
+      <button class="xbtn" onclick="closeOverlayDirect('modal-exam')">✕</button>
+    </div>
+    <div class="mbody" id="modal-exam-body"></div>
+  </div>
+</div>
+
+<!-- ── MODAL: 그룹 관리 ──────────────────────── -->
+<div class="overlay" id="modal-group" onclick="closeOverlay('modal-group',event)">
+  <div class="modal">
+    <div class="mhead">
+      <h3>그룹 관리</h3>
+      <button class="xbtn" onclick="closeOverlayDirect('modal-group')">✕</button>
+    </div>
+    <div class="mbody" id="modal-group-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════
+   CONSTANTS
+════════════════════════════════════════ */
+const POS = {
+  noun:        { ko: '명사',    abbr: 'n.',    cls: 'p-noun' },
+  verb:        { ko: '동사',    abbr: 'v.',    cls: 'p-verb' },
+  adjective:   { ko: '형용사', abbr: 'adj.',  cls: 'p-adjective' },
+  adverb:      { ko: '부사',   abbr: 'adv.',  cls: 'p-adverb' },
+  pronoun:     { ko: '대명사', abbr: 'pron.', cls: 'p-pronoun' },
+  preposition: { ko: '전치사', abbr: 'prep.', cls: 'p-preposition' },
+  conjunction: { ko: '접속사', abbr: 'conj.', cls: 'p-conjunction' },
+  phrase:      { ko: '구/숙어', abbr: 'phr.', cls: 'p-phrase' },
+  other:       { ko: '기타',   abbr: '',      cls: 'p-other' },
+  '':          { ko: '',        abbr: '',      cls: '' },
+};
+function posInfo(p) { return POS[p] || POS['']; }
+
+const DEFAULT_WORDS = [
+  { en:'apple',       ko:'사과',    pos:'noun',        group:'과일' },
+  { en:'banana',      ko:'바나나',  pos:'noun',        group:'과일' },
+  { en:'grape',       ko:'포도',    pos:'noun',        group:'과일' },
+  { en:'watermelon',  ko:'수박',    pos:'noun',        group:'과일' },
+  { en:'computer',    ko:'컴퓨터',  pos:'noun',        group:'IT' },
+  { en:'internet',    ko:'인터넷',  pos:'noun',        group:'IT' },
+  { en:'software',    ko:'소프트웨어', pos:'noun',     group:'IT' },
+  { en:'school',      ko:'학교',    pos:'noun',        group:'장소' },
+  { en:'library',     ko:'도서관',  pos:'noun',        group:'장소' },
+  { en:'hospital',    ko:'병원',    pos:'noun',        group:'장소' },
+  { en:'water',       ko:'물',      pos:'noun',        group:'기본' },
+  { en:'friend',      ko:'친구',    pos:'noun',        group:'기본' },
+  { en:'freedom',     ko:'자유',    pos:'noun',        group:'기본' },
+  { en:'knowledge',   ko:'지식',    pos:'noun',        group:'기본' },
+  { en:'success',     ko:'성공',    pos:'noun',        group:'기본' },
+  { en:'challenge',   ko:'도전',    pos:'noun',        group:'기본' },
+  { en:'happy',       ko:'행복한',  pos:'adjective',   group:'감정' },
+  { en:'sad',         ko:'슬픈',    pos:'adjective',   group:'감정' },
+  { en:'excited',     ko:'신이 난', pos:'adjective',   group:'감정' },
+  { en:'beautiful',   ko:'아름다운', pos:'adjective',  group:'기본' },
+  { en:'run',         ko:'달리다',  pos:'verb',        group:'동작' },
+  { en:'jump',        ko:'뛰다',    pos:'verb',        group:'동작' },
+  { en:'swim',        ko:'수영하다', pos:'verb',       group:'동작' },
+  { en:'mountain',    ko:'산',      pos:'noun',        group:'자연' },
+  { en:'ocean',       ko:'바다',    pos:'noun',        group:'자연' },
+  { en:'quickly',     ko:'빠르게',  pos:'adverb',      group:'기본' },
+];
+
+/* ════════════════════════════════════════
+   DATA LAYER
+════════════════════════════════════════ */
+function loadWords() {
+  const s = localStorage.getItem('words');
+  if (s) return JSON.parse(s).map(w => ({ group:'기본', pos:'', ...w }));
+  saveWords(DEFAULT_WORDS);
+  return [...DEFAULT_WORDS];
+}
+function saveWords(ws) { localStorage.setItem('words', JSON.stringify(ws)); }
+
+function loadExams() {
+  const s = localStorage.getItem('exams'); return s ? JSON.parse(s) : [];
+}
+function saveExam(e) {
+  const es = loadExams(); es.unshift(e);
+  localStorage.setItem('exams', JSON.stringify(es));
+}
+
+function getGroups() {
+  return [...new Set(loadWords().map(w => w.group || '기본'))].sort();
+}
+
+/* ════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════ */
+const TITLES = {
+  'page-main':   '영어 암기 앱',
+  'page-setup':  '시험 설정',
+  'page-quiz':   '시험 진행 중',
+  'page-result': '시험 결과',
+  'page-words':  '단어 관리',
+  'page-exams':  '시험 관리',
+};
+
+let pageStack = ['page-main'];
+
+function showPage(id, pushHistory = true) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('page-title').textContent = TITLES[id] || '';
+  document.getElementById('back-btn').style.display = id === 'page-main' ? 'none' : 'flex';
+  if (pushHistory) pageStack.push(id);
+
+  if (id === 'page-setup') initSetup();
+  if (id === 'page-words') initWords();
+  if (id === 'page-exams') renderExams();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack() {
+  if (pageStack.length > 1) {
+    pageStack.pop();
+    showPage(pageStack[pageStack.length - 1], false);
+  }
+}
+function goHome() { pageStack = ['page-main']; showPage('page-main', false); }
+
+/* ════════════════════════════════════════
+   QUIZ SETUP
+════════════════════════════════════════ */
+let quizMode = 'en2ko';
+let selGroups = new Set(['전체']);
+
+function initSetup() {
+  renderSetupChips();
+  updateSetupCount();
+}
+
+function setMode(m) {
+  quizMode = m;
+  document.getElementById('mode-en').classList.toggle('active', m === 'en2ko');
+  document.getElementById('mode-ko').classList.toggle('active', m === 'ko2en');
+}
+
+function renderSetupChips() {
+  const groups = getGroups();
+  const words  = loadWords();
+  const cnt = g => g === '전체' ? words.length : words.filter(w => (w.group||'기본') === g).length;
+  const all = ['전체', ...groups];
+  document.getElementById('setup-chips').innerHTML = all.map(g =>
+    `<div class="chip ${selGroups.has(g)?'active':''}" onclick="toggleGroup('${escHtml(g)}')">${escHtml(g)} (${cnt(g)})</div>`
+  ).join('');
+}
+
+function toggleGroup(g) {
+  if (g === '전체') {
+    selGroups = new Set(['전체']);
+  } else {
+    selGroups.delete('전체');
+    selGroups.has(g) ? selGroups.delete(g) : selGroups.add(g);
+    if (selGroups.size === 0) selGroups.add('전체');
+  }
+  renderSetupChips();
+  updateSetupCount();
+}
+
+function getPoolWords() {
+  const ws = loadWords();
+  if (selGroups.has('전체')) return ws;
+  return ws.filter(w => selGroups.has(w.group || '기본'));
+}
+
+function updateSetupCount() {
+  const n = getPoolWords().length;
+  document.getElementById('setup-count').textContent = n;
+  const btn = document.getElementById('btn-start');
+  btn.disabled = n === 0;
+  btn.textContent = n > 0 ? `시험 시작하기 (${Math.min(n,10)}문제)` : '단어가 없습니다';
+}
+
+/* ════════════════════════════════════════
+   QUIZ
+════════════════════════════════════════ */
+let qWords = [], qIdx = 0, qReveal = false, qResults = [];
+
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [b[i],b[j]] = [b[j],b[i]];
+  }
+  return b;
+}
+
+function startQuiz() {
+  const pool = getPoolWords();
+  if (!pool.length) { showToast('선택된 그룹에 단어가 없어요'); return; }
+  qWords   = shuffle(pool).slice(0, Math.min(10, pool.length));
+  qIdx     = 0;
+  qResults = [];
+  showPage('page-quiz');
+  renderCard();
+}
+
+function renderCard() {
+  const w = qWords[qIdx];
+  const tot = qWords.length;
+  const ok  = qResults.filter(r=>r.result).length;
+  const no  = qResults.filter(r=>!r.result).length;
+
+  // reset reveal
+  qReveal = false;
+  document.getElementById('q-secondary').classList.remove('visible');
+  document.getElementById('q-actions').classList.remove('visible');
+  document.getElementById('q-hint').style.display = '';
+  document.getElementById('quiz-card').style.cursor = 'pointer';
+
+  // progress
+  document.getElementById('q-current').textContent = `${qIdx+1} / ${tot}`;
+  document.getElementById('q-score').innerHTML = `✅ ${ok} &nbsp; ❌ ${no}`;
+  document.getElementById('q-fill').style.width = `${((qIdx+1)/tot)*100}%`;
+
+  // content
+  const pi = posInfo(w.pos);
+  if (quizMode === 'en2ko') {
+    document.getElementById('q-primary').textContent     = w.en;
+    document.getElementById('q-primary-sub').textContent = '탭하여 한글 뜻 확인';
+    document.getElementById('q-hint').textContent        = '👆 탭하여 한글 뜻 확인하기';
+    document.getElementById('q-secondary-word').textContent = w.ko;
+  } else {
+    document.getElementById('q-primary').textContent     = w.ko;
+    document.getElementById('q-primary-sub').textContent = '탭하여 영어 스펠링 확인';
+    document.getElementById('q-hint').textContent        = '👆 탭하여 영어 스펠링 확인하기';
+    document.getElementById('q-secondary-word').textContent = w.en;
+  }
+
+  const pb = document.getElementById('q-pos-badge');
+  const pl = document.getElementById('q-pos-label');
+  if (pi.abbr) {
+    pb.className = `pos-badge ${pi.cls}`;
+    pb.textContent = pi.abbr;
+    pl.textContent = pi.ko;
+  } else {
+    pb.className = 'pos-badge'; pb.textContent = '';
+    pl.textContent = '';
+  }
+}
+
+function revealCard() {
+  if (qReveal) return;
+  qReveal = true;
+  document.getElementById('q-hint').style.display = 'none';
+  document.getElementById('q-secondary').classList.add('visible');
+  document.getElementById('q-actions').classList.add('visible');
+  document.getElementById('quiz-card').style.cursor = 'default';
+}
+
+function answer(ok) {
+  qResults.push({ ...qWords[qIdx], result: ok });
+  qIdx++;
+  qIdx >= qWords.length ? finishQuiz() : renderCard();
+}
+
+function finishQuiz() {
+  const tot  = qResults.length;
+  const ok   = qResults.filter(r=>r.result).length;
+  const pct  = Math.round(ok/tot*100);
+  const grade = [{min:90,l:'🏆 완벽해요!'},{min:70,l:'👍 잘했어요!'},{min:50,l:'💪 조금 더 노력!'},{min:0,l:'📖 더 공부해요!'}]
+    .find(g=>pct>=g.min).l;
+
+  document.getElementById('r-score').textContent   = ok;
+  document.getElementById('r-correct').textContent = ok;
+  document.getElementById('r-grade').textContent   = `${pct}점 · ${grade}`;
+
+  document.getElementById('r-tbody').innerHTML = qResults.map((r,i) => {
+    const pi = posInfo(r.pos);
+    return `<tr>
+      <td class="num">${i+1}</td>
+      <td class="en">${escHtml(r.en)}</td>
+      <td class="ko">${escHtml(r.ko)}${pi.abbr?` <span class="pos-badge ${pi.cls}" style="font-size:10px">${pi.abbr}</span>`:''}
+      </td>
+      <td><span class="badge ${r.result?'o':'x'}">${r.result?'⭕':'❌'}</span></td>
+    </tr>`;
+  }).join('');
+
+  saveExam({ date:new Date().toLocaleString('ko-KR'), tot, ok, pct, grade, mode:quizMode, items:qResults });
+  showPage('page-result');
+}
+
+/* ════════════════════════════════════════
+   WORD MANAGEMENT
+════════════════════════════════════════ */
+let activeGroup = '전체';
+
+function initWords() {
+  renderWordTabs();
+  renderWordList();
+  updateDatalist();
+}
+
+function renderWordTabs() {
+  const ws = loadWords();
+  const gs = getGroups();
+  const cnt = g => g==='전체' ? ws.length : ws.filter(w=>(w.group||'기본')===g).length;
+  document.getElementById('word-tabs').innerHTML =
+    ['전체',...gs].map(g =>
+      `<button class="g-tab ${activeGroup===g?'active':''}" onclick="selectWordGroup('${escHtml(g)}')">${escHtml(g)} (${cnt(g)})</button>`
+    ).join('');
+}
+
+function selectWordGroup(g) {
+  activeGroup = g;
+  renderWordTabs();
+  renderWordList();
+  updateDatalist();
+  if (g !== '전체') document.getElementById('in-group').value = g;
+}
+
+function renderWordList() {
+  const all = loadWords();
+  const shown = activeGroup === '전체' ? all : all.filter(w=>(w.group||'기본')===activeGroup);
+  const title = activeGroup === '전체' ? '전체 단어' : `${activeGroup} 그룹`;
+  document.getElementById('wlist-title').textContent = title;
+  document.getElementById('wlist-sub').textContent   = `${shown.length}개의 단어`;
+
+  const list = document.getElementById('word-list');
+  if (!shown.length) {
+    list.innerHTML = `<div class="empty-state"><span class="ei">📭</span><p>단어가 없어요. 위에서 추가해보세요!</p></div>`;
+    return;
+  }
+
+  const indexed = all.map((w,i)=>({...w,_i:i}))
+    .filter(w => activeGroup==='전체' || (w.group||'기본')===activeGroup);
+
+  list.innerHTML = indexed.map(w => {
+    const pi = posInfo(w.pos);
+    const pb = pi.abbr ? `<span class="pos-badge ${pi.cls}">${pi.ko}</span>` : '';
+    const gb = `<span class="group-badge">📁 ${escHtml(w.group||'기본')}</span>`;
+    return `<div class="word-item">
+      <div class="wi">
+        <div class="en">${escHtml(w.en)}</div>
+        <div class="ko">${escHtml(w.ko)}</div>
+        <div class="badges">${pb}${gb}</div>
+      </div>
+      <button class="del-btn" onclick="deleteWord(${w._i})" title="삭제">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function updateDatalist() {
+  document.getElementById('dl-group').innerHTML =
+    getGroups().map(g=>`<option value="${escHtml(g)}">`).join('');
+}
+
+function addWord() {
+  const en    = document.getElementById('in-en').value.trim();
+  const ko    = document.getElementById('in-ko').value.trim();
+  const pos   = document.getElementById('in-pos').value;
+  const group = document.getElementById('in-group').value.trim() || '기본';
+
+  if (!en||!ko) { showToast('영어 단어와 한글 뜻을 모두 입력해주세요'); return; }
+
+  const ws = loadWords();
+  if (ws.some(w=>w.en.toLowerCase()===en.toLowerCase())) {
+    showToast(`"${en}" 단어가 이미 존재해요`); return;
+  }
+  ws.push({ en, ko, pos, group });
+  saveWords(ws);
+
+  document.getElementById('in-en').value = '';
+  document.getElementById('in-ko').value = '';
+  clearHint('in-en'); clearHint('in-ko');
+
+  showToast(`"${en}" 단어를 "${group}" 그룹에 추가했어요!`);
+  initWords();
+}
+
+function deleteWord(idx) {
+  const ws = loadWords();
+  const rm = ws.splice(idx,1)[0];
+  saveWords(ws);
+  showToast(`"${rm.en}" 삭제했어요`);
+  const rem = loadWords().filter(w=>(w.group||'기본')===activeGroup);
+  if (!rem.length && activeGroup!=='전체') activeGroup='전체';
+  initWords();
+}
+
+/* ════════════════════════════════════════
+   GROUP MANAGEMENT
+════════════════════════════════════════ */
+function openGroupModal() {
+  renderGroupModal();
+  document.getElementById('modal-group').classList.add('active');
+}
+
+function renderGroupModal() {
+  const ws = loadWords();
+  const gs = getGroups();
+  if (!gs.length) {
+    document.getElementById('modal-group-body').innerHTML =
+      `<div class="empty-state"><p>그룹이 없어요</p></div>`;
+    return;
+  }
+  document.getElementById('modal-group-body').innerHTML = `
+    <div class="gm-list" id="gm-list">
+      ${gs.map((g,i) => {
+        const cnt = ws.filter(w=>(w.group||'기본')===g).length;
+        return `<div class="gm-item" id="gm-${i}">
+          <span class="gname">${escHtml(g)}</span>
+          <span class="gcount">${cnt}개</span>
+          <button class="icon-btn" onclick="startRename(${i},'${escHtml(g)}')" title="이름 변경">✏️</button>
+          <button class="icon-btn red" onclick="deleteGroup('${escHtml(g)}')" title="그룹 삭제">🗑️</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function startRename(idx, oldName) {
+  const item = document.getElementById(`gm-${idx}`);
+  item.innerHTML = `
+    <input class="rename-input" id="ri-${idx}" value="${escHtml(oldName)}" />
+    <button class="btn btn-sm btn-primary" onclick="confirmRename(${idx},'${escHtml(oldName)}')">저장</button>
+    <button class="btn btn-sm btn-outline" onclick="renderGroupModal()">취소</button>`;
+  document.getElementById(`ri-${idx}`).focus();
+}
+
+function confirmRename(idx, oldName) {
+  const newName = document.getElementById(`ri-${idx}`).value.trim();
+  if (!newName || newName === oldName) { renderGroupModal(); return; }
+  const gs = getGroups();
+  if (gs.includes(newName)) { showToast('이미 존재하는 그룹 이름이에요'); return; }
+  const ws = loadWords().map(w => ({ ...w, group: (w.group||'기본')===oldName ? newName : (w.group||'기본') }));
+  saveWords(ws);
+  if (activeGroup === oldName) activeGroup = newName;
+  renderGroupModal();
+  initWords();
+  showToast(`"${oldName}" → "${newName}" 변경됐어요`);
+}
+
+function deleteGroup(name) {
+  if (!confirm(`"${name}" 그룹을 삭제할까요?\n단어들은 "기본" 그룹으로 이동돼요.`)) return;
+  const ws = loadWords().map(w => ({ ...w, group: (w.group||'기본')===name ? '기본' : (w.group||'기본') }));
+  saveWords(ws);
+  if (activeGroup === name) activeGroup = '전체';
+  renderGroupModal();
+  initWords();
+  showToast(`"${name}" 그룹을 삭제했어요`);
+}
+
+/* ════════════════════════════════════════
+   EXAM HISTORY
+════════════════════════════════════════ */
+function renderExams() {
+  const es = loadExams();
+  const wrap = document.getElementById('exam-wrap');
+  if (!es.length) {
+    wrap.innerHTML = `<div class="empty-state" style="padding-top:60px"><span class="ei">📋</span><p>아직 시험 기록이 없어요</p></div>`;
+    return;
+  }
+  const ml = m => m==='ko2en' ? '뜻→스펠링' : '스펠링→뜻';
+  wrap.innerHTML = `
+    <div class="sec-title">시험 기록</div>
+    <div class="sec-sub" style="margin-bottom:14px">총 ${es.length}회 시험을 봤어요</div>
+    <div class="exam-list">
+      ${es.map((e,i)=>`
+        <div class="exam-item" onclick="showExamDetail(${i})">
+          <div class="em">
+            <div class="date">${e.date} · ${ml(e.mode)}</div>
+            <div class="st">${e.ok}/${e.tot} 정답 · ${e.grade}</div>
+          </div>
+          <div class="ep">${e.pct}%</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function showExamDetail(i) {
+  const e  = loadExams()[i];
+  const ml = e.mode==='ko2en'?'뜻 → 스펠링':'스펠링 → 뜻';
+  document.getElementById('modal-exam-title').textContent = e.date;
+  document.getElementById('modal-exam-body').innerHTML = `
+    <div style="margin-bottom:14px;padding:14px;background:#f1f5f9;border-radius:12px;text-align:center">
+      <div style="font-size:30px;font-weight:900;color:var(--primary)">${e.pct}점</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">${e.ok}/${e.tot} 정답 · ${ml}</div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="rtable">
+        <thead><tr><th>#</th><th>영어</th><th>뜻</th><th>결과</th></tr></thead>
+        <tbody>${e.items.map((r,j)=>{
+          const pi = posInfo(r.pos);
+          return `<tr>
+            <td class="num">${j+1}</td>
+            <td class="en">${escHtml(r.en)}</td>
+            <td class="ko">${escHtml(r.ko)}${pi.abbr?` <span class="pos-badge ${pi.cls}" style="font-size:10px">${pi.abbr}</span>`:''}</td>
+            <td><span class="badge ${r.result?'o':'x'}">${r.result?'⭕':'❌'}</span></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+  document.getElementById('modal-exam').classList.add('active');
+}
+
+/* ════════════════════════════════════════
+   OVERLAYS
+════════════════════════════════════════ */
+function closeOverlay(id, e) { if (e.target===document.getElementById(id)) closeOverlayDirect(id); }
+function closeOverlayDirect(id) { document.getElementById(id).classList.remove('active'); }
+
+/* ════════════════════════════════════════
+   AUTO TRANSLATE
+════════════════════════════════════════ */
+async function autoTranslate(dir) {
+  const srcId = dir==='en2ko' ? 'in-en' : 'in-ko';
+  const dstId = dir==='en2ko' ? 'in-ko' : 'in-en';
+  const hintId= dir==='en2ko' ? 'hint-ko':'hint-en';
+  const lp    = dir==='en2ko' ? 'en|ko'  : 'ko|en';
+
+  const src = document.getElementById(srcId);
+  const dst = document.getElementById(dstId);
+  const hint= document.getElementById(hintId);
+
+  if (!src.value.trim() || dst.value.trim()) return;
+
+  hint.textContent = '번역 중...'; hint.className='t-hint loading';
+  dst.classList.add('translating');
+  dst.placeholder = '번역 중...';
+
+  try {
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(src.value.trim())}&langpair=${lp}`);
+    const j = await r.json();
+    const t = j?.responseData?.translatedText;
+    if (t && j.responseStatus===200) {
+      dst.value = t;
+      dst.classList.remove('translating'); dst.classList.add('translated');
+      hint.textContent='✓ 자동 번역됨 (수정 가능)'; hint.className='t-hint done';
+    } else throw new Error();
+  } catch {
+    dst.classList.remove('translating');
+    hint.textContent='번역 실패 — 직접 입력해주세요'; hint.className='t-hint';
+  } finally {
+    dst.placeholder = dir==='en2ko' ? '예) 사과' : '예) apple';
+  }
+}
+
+function clearHint(id) {
+  const el = document.getElementById(id);
+  const isEn = id==='in-en';
+  const hint = document.getElementById(isEn?'hint-en':'hint-ko');
+  el.classList.remove('translating','translated');
+  hint.textContent=''; hint.className='t-hint';
+}
+
+/* ════════════════════════════════════════
+   UTILS
+════════════════════════════════════════ */
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('in-en').addEventListener('blur',  ()=>autoTranslate('en2ko'));
+  document.getElementById('in-ko').addEventListener('blur',  ()=>autoTranslate('ko2en'));
+  document.getElementById('in-en').addEventListener('input', ()=>clearHint('in-en'));
+  document.getElementById('in-ko').addEventListener('input', ()=>clearHint('in-ko'));
+
+  document.addEventListener('keydown', e => {
+    if (e.key==='Enter') {
+      const a = document.querySelector('.page.active');
+      if (a?.id==='page-words') addWord();
+    }
+  });
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
